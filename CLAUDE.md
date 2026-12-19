@@ -62,16 +62,16 @@ Frontend assets are cached at the Cloudflare edge. `index.html` references `?v=_
   - `values-laptop.yaml` is the local Colima k3s, with local `:dev` images and `pullPolicy: Never`.
   - Secrets go in a gitignored `secrets-*.yaml`.
   - The chart includes CloudNativePG PostGIS and an optional `cloudflared`, which reads its token from the k8s secret `cloudflared-token`.
-- `infra/oci/` (OpenTofu) defines an Always Free A1 node (arm64, the long-term target; `retry-apply.sh` loops until capacity exists) and an x86 bridge node (E5.Flex on trial credits) that serves the site today. The bridge keeps PostGIS on its boot volume, so moving to A1 means a pg_dump/restore. `infra/tofu` is the old AWS setup, kept until teardown.
+- The OCI OpenTofu (`oci/`), Cloudflare (`cloudflare/`), monitoring (`monitoring/`) and the old AWS setup (`aws-legacy/`) moved to the private shared repo `davnish/infra` (`~/projects/infra`); deploy scripts find it via `INFRA_DIR`. There, `oci/` defines an Always Free A1 node (arm64, the long-term target; `retry-apply.sh` loops until capacity exists) and an x86 bridge node (E5.Flex on trial credits) that serves the site today. The bridge keeps PostGIS on its boot volume, so moving to A1 means a pg_dump/restore. `infra/tofu` is the old AWS setup, kept until teardown.
 - CI (`.github/workflows/ci_cd.yml`) tests, lints the chart and pushes multi-arch (amd64 + arm64) images to `ghcr.io/davnish/{streamlit-server,inference-server}` with `GITHUB_TOKEN`. It does not deploy, because the cluster is only reachable through the tunnel.
 - Docs are published from `main` (`docs_ci.yml`).
 
 ## Monitoring
 
-- `infra/monitoring/` holds Helm values for a separate monitoring k3s node (`mon` in `infra/oci`): kube-prometheus-stack, Loki and Tempo, plus `agent.yaml` for the Alloy collector (`grafana/k8s-monitoring` v4) on the app node. Deploy with `scripts/deploy_monitoring.sh server|agent`.
+- `monitoring/` in the infra repo holds Helm values for a separate monitoring k3s node (`mon` in the infra repo's `oci/`): kube-prometheus-stack, Loki and Tempo, plus `agent.yaml` for the Alloy collector (`grafana/k8s-monitoring` v4) on the app node. Deploy with `scripts/deploy_monitoring.sh server|agent`.
 - The services call `setup_telemetry()` at import; it does nothing unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set (the chart sets it from `otel.endpoint`). Metric names in Prometheus are the OTel names with dots as underscores and a unit suffix, e.g. `cocolit_inference_stage_duration_seconds_bucket`.
 - Alloy reaches the monitoring node over the VCN on NodePorts 30090 (Prometheus remote write), 30091 (Loki) and 30092 (Tempo OTLP gRPC).
-- The dashboard is `infra/monitoring/dashboards/cocolit.json`; alerts are in `infra/monitoring/rules.yaml`.
+- The dashboard is `monitoring/dashboards/cocolit.json` and alerts are in `monitoring/rules.yaml`, both in the infra repo.
 - The page's Monitoring section reads `GET /api/status` (`src/status.py`, drawn by `static/js/status.js`): fixed Prometheus queries plus the latest Tempo trace, via NodePorts 30090 and 30093 on the monitoring node (`monitoring.prometheusUrl` / `monitoring.tempoUrl` in the chart). Only numbers, span names and durations may leave that module. New website modules must be added to `frontend.Dockerfile`'s COPY list.
 
 ## Conventions

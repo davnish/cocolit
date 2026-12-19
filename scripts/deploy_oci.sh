@@ -1,10 +1,10 @@
 #!/bin/bash
-# Deploy cocolit to an Oracle Cloud k3s node (infra/oci) over SSH.
+# Deploy cocolit to an Oracle Cloud k3s node (defined in the shared infra repo, ~/projects/infra/oci) over SSH.
 # The k3s API port is not open, so helm runs on the node itself; secrets are
 # streamed over SSH on stdin and never written to the node's disk.
 #
 # One-time setup:
-#   tofu -chdir=infra/oci apply                  (creates the node)
+#   tofu -chdir=~/projects/infra/oci apply       (creates the node; see davnish/infra)
 #   create infra/charts/cocolit/secrets-oci.yaml (gitignored; same keys as secrets-laptop.yaml)
 #   the cloudflared-token secret in namespace apps (see values-oci.yaml)
 #
@@ -19,7 +19,8 @@ HELM_VERSION=v3.19.0
 CNPG_MANIFEST=https://github.com/cloudnative-pg/cloudnative-pg/releases/download/v1.30.1/cnpg-1.30.1.yaml
 
 [ -f "$SECRETS" ] || { echo "missing $SECRETS" >&2; exit 1; }
-IP=$(tofu -chdir=infra/oci output -json public_ip |
+INFRA_DIR="${INFRA_DIR:-$HOME/projects/infra}"
+IP=$(tofu -chdir="$INFRA_DIR/oci" output -json public_ip |
      python3 -c "import sys, json; print(json.load(sys.stdin)['$NODE'])")
 SSH=(ssh -o BatchMode=yes "ubuntu@$IP")
 KUBE="sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml"

@@ -181,7 +181,7 @@ Cocolit is built to run **for free**:
 - **One small Kubernetes (k3s) server on Oracle Cloud** runs the website, the
   detector and the database. Today it's an x86 VM in Hyderabad; it moves to an
   Always Free Arm (A1) server as soon as Oracle has capacity. Both are defined
-  with OpenTofu in [`infra/oci/`](infra/oci/).
+  with OpenTofu in the private shared infra repo (`oci/` in `davnish/infra`).
 - **Cloudflare** sits in front: the domain, HTTPS, rate limiting, and a
   tunnel, so the server never opens a port to the internet.
 - **Google Cloud Run** holds a backup detector that costs nothing when idle.
