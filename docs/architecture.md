@@ -271,7 +271,7 @@ laptop joins the live tunnel and splits traffic between two databases.
 - writes the URL and key into the `inference-overflow` secret. Turn it on
   with `--set overflow.enabled=true`.
 
-### Oracle Cloud (`infra/oci`)
+### Oracle Cloud (`oci/` in the shared infra repo)
 
 OpenTofu sets up:
 
@@ -285,7 +285,7 @@ OpenTofu sets up:
 running x86 node is left untouched by each attempt. A1 shapes were out of
 capacity in Hyderabad, and so was E4, which is why the bridge node is E5.
 
-### Monitoring (`infra/monitoring`)
+### Monitoring (`monitoring/` in the shared infra repo)
 
 Monitoring runs on its own k3s node, so it keeps working when the app node
 does not.
@@ -340,8 +340,8 @@ flowchart LR
 - **Public dashboard:** the Cocolit dashboard is shared read-only from
   Grafana (a public-dashboard link, stored in Grafana's database rather than
   in this repo). The section links to it.
-- **Deploy:** `scripts/deploy_monitoring.sh server` and
-  `scripts/deploy_monitoring.sh agent`.
+- **Deploy:** `monitoring/deploy.sh server` (in the infra repo) and
+  `monitoring/deploy.sh agent`.
 
 ### Images
 
