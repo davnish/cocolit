@@ -8,11 +8,11 @@
 #   create infra/charts/cocolit/secrets-oci.yaml (gitignored; same keys as secrets-laptop.yaml)
 #   the cloudflared-token secret in namespace apps (see values-oci.yaml)
 #
-# Usage: NODE=x86|a1 scripts/deploy_oci.sh [extra helm args, e.g. --set cloudflared.enabled=false]
+# Usage: NODE=a1 scripts/deploy_oci.sh [extra helm args, e.g. --set cloudflared.enabled=false]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-NODE="${NODE:-x86}"
+NODE="${NODE:-a1}"
 CHART=infra/charts/cocolit
 SECRETS="$CHART/secrets-oci.yaml"
 HELM_VERSION=v3.19.0
